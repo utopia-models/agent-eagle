@@ -1,0 +1,11 @@
+# knowledge#16220: start the headless worker whenever a job lands in the spool. Install: desk/systemd/install.sh
+[Unit]
+Description=Eagle job spool watcher
+
+[Path]
+DirectoryNotEmpty=%h/.local/state/eagle-jobs/queue
+Unit=eagle-jobq.service
+MakeDirectory=yes
+
+[Install]
+WantedBy=default.target

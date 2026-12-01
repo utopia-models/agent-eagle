@@ -1,0 +1,6 @@
+[Unit]
+Description=Eagle job queue worker (drains the spool, survives any Claude session)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/utopia-fleet/eagle/desk/jobq.py run
+TimeoutStartSec=7200
