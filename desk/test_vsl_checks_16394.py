@@ -37,12 +37,12 @@ def test_turn_timer_blocks_fourth():
 
 
 GOOD = dict(chrome=(True, False), tab1_url="architecture.utopiamodels.ai/command-center", tab2_url="architecture.utopiamodels.ai/",
-            beat=0, obs=(True, False, False), vizier_first="hello", pending_first="hello", mic="DJI Mic", level_db=-12.0, cue_rc=0)
+            beat=0, obs=(True, False, False), eagle_live_first="hello", pending_first="hello", mic="DJI Mic", level_db=-12.0, cue_rc=0)
 
 
 def test_ready_pass_and_each_fail():
     assert vsl_ready.judge(GOOD) == []
     for k, v, word in (("chrome", (True, True), "maximized"), ("beat", 3, "beat 3"), ("obs", (True, True, False), "in front"),
-                       ("pending_first", "other", "vizier"), ("level_db", -70.0, "level"), ("cue_rc", 1, "cue"), ("tab1_url", None, "tab1_url")):
+                       ("pending_first", "other", "eagle_live"), ("level_db", -70.0, "level"), ("cue_rc", 1, "cue"), ("tab1_url", None, "tab1_url")):
         r = vsl_ready.judge({**GOOD, k: v})
         assert r and word in " ".join(r), (k, r)

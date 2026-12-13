@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LAPTOP_DO = str(HERE / "bin" / "laptop_do")
-SCRIPT = Path.home() / ".local/state/vizier-display/pending/sample-v1-horus-script.md"
+SCRIPT = Path.home() / ".local/state/eagle-live-display/pending/sample-v1-horus-script.md"
 LOG = Path.home() / ".local/state/vsl/cue-driver.log"
 MIN_GAP = 1.5          # never two fires closer than this (s)
 BEAT_Y = 149

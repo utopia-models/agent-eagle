@@ -44,7 +44,7 @@ def test_stop_loads_next_without_a_phrase(tmp_path):
     rc = vl.watch(run, sleep=lambda s: None, max_polls=3, queue_fn=lambda: Q, state_path=tmp_path / "n.json")
     assert rc == 0
     assert json.loads((tmp_path / "n.json").read_text())["slug"] == "b"   # a was just recorded
-    assert any(l.startswith("vizier_push") for l in log) and "laptop_do open eagle" in log
+    assert any(l.startswith("eagle_live_push") for l in log) and "laptop_do open eagle" in log
     assert any("vsl_slot.py done a" in l for l in log)
 
 

@@ -9,8 +9,8 @@ Decided behaviour (Tyler card answers 2026-11-18):
   mid-take   NOTHING is put on screen: `load` and every screen step refuse while OBS records; an UNKNOWN OBS state counts as recording.
   take ends  detected from OBS itself (no stop phrase). Within one poll interval (default 3 s) the next package is loaded:
              the recorded slug is marked done in the queue, the next slug is written to ~/.local/state/vsl/next-package.json,
-             its prompter URL is pushed to Vizier, and the laptop is left on the Eagle Eye start screen (laptop_do open eagle).
-  start      Eagle Eye full screen, the next package one click away (the prompter URL in the Vizier line).
+             its prompter URL is pushed to Eagle Live, and the laptop is left on the Eagle Eye start screen (laptop_do open eagle).
+  start      Eagle Eye full screen, the next package one click away (the prompter URL in the Eagle Live line).
 Steps are plain callables so the test runs them against fakes.
 """
 from __future__ import annotations
@@ -99,7 +99,7 @@ def load(run=sh, queue_fn=None, recorded: str = "", state_path: Path | None = No
     url = f"/prompter?file=vsl-{nxt['slug']}"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"slug": nxt["slug"], "prompter": url, "at": time.time()}))
-    run([str(BIN / "vizier_push"), f"NEXT VSL: {nxt['slug']} {url}"], 30)
+    run([str(BIN / "eagle_live_push"), f"NEXT VSL: {nxt['slug']} {url}"], 30)
     rc, out = run([str(BIN / "laptop_do"), "open", "eagle"], 60)
     return (0 if rc == 0 else 1), f"loaded {nxt['slug']}; Eagle Eye start screen" + ("" if rc == 0 else f" (open failed: {out[-80:]})")
 

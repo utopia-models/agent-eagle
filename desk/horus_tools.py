@@ -6,7 +6,7 @@ Tyler, 2026-11-17 00:10Z: "There needs to be tools integrated into Horus... you 
 overlapping each other." Each tool does one thing, checks its own result by READING STATE BACK, and prints one line a
 voice reply can be made of. Exit 0 = done and checked; 1 = failed or the read-back disagrees; 2 = usage.
 
-  laptop_state                       the laptop: listener up?, the front window, every visible window, Vizier's size
+  laptop_state                       the laptop: listener up?, the front window, every visible window, Eagle Live's size
                                      against its bottom-left slot, OBS running or NOT (the process, read now), browsers
   laptop_fix                         repair the laptop path myself (knowledge#14683): restart ETH's eagle-listen + eagle-eye
                                      tasks over `ssh eth`, then read `fast.py check` back until the listener answers (<=45 s).
@@ -20,10 +20,10 @@ voice reply can be made of. Exit 0 = done and checked; 1 = failed or the read-ba
                                      read it back (knowledge#14683: both 2026-11-16 takes peaked at 0.0 dB on the DJI at 100%)
   laptop_do VERB ARGS                act on the laptop, then read the windows back (shot = a frame, a read)
                                      shot | focus TITLE | close TITLE | key KEYS | type TEXT | click X Y | move X Y | scroll N
-                                     | vizier-slot (Vizier back to the bottom-left quarter: half the width, half the height)
-                                     | vizier TEXT | obs start NAME --said W | obs stop | obs status
+                                     | eagle-live-slot (Eagle Live back to the bottom-left quarter: half the width, half the height)
+                                     | eagle_live TEXT | obs start NAME --said W | obs stop | obs status
                                      | desk TITLE (switch the Moonlight desk) | open eagle [PAGE] (an app window on Desk Horus)
-                                     | open eagle-eye|occ|drive|obs|vizier|URL [--full] (the LAPTOP, through laptopd: Tier 1,
+                                     | open eagle-eye|occ|drive|obs|eagle_live|URL [--full] (the LAPTOP, through laptopd: Tier 1,
                                      one call, the front window read back + a proof shot; `focus NAME` does the same)
                                      focus/close read the front window back FROM THE LISTENER in the same call (fast.py verb,
                                      knowledge#14460), retry once on a mismatch, never from a screenshot; each call logs its ms to
@@ -39,7 +39,7 @@ voice reply can be made of. Exit 0 = done and checked; 1 = failed or the read-ba
   eagle_open [PAGE]                  open an Eagle Eye page on Desk Horus (home, hunt/upwork, roosts …), read the tab back
   wall_state                         what the PROJECTOR shows right now: title, URL, view, zoom, scroll, TV painting?
                                      (projector-hub GET /api/state, view token; hub down -> UNKNOWN, never a memory)
-  vizier_push TEXT                   one line onto Tyler's Vizier bar; says how many bars saw it
+  eagle_live_push TEXT                   one line onto Tyler's Eagle Live bar; says how many bars saw it
   vsl_rec start NAME --said "WORDS" [--script FILE]   start a VSL recording ONLY if Tyler's words are a start command addressed to
                                      Eagle/Horus (start/begin/go/record/capture/roll, ASR variants like "star catcher"); a line ABOUT
                                      recording or a negated one never starts; a 1 s tone on the laptop acks, no speech
@@ -51,8 +51,8 @@ voice reply can be made of. Exit 0 = done and checked; 1 = failed or the read-ba
   vsl_rec status                     is OBS recording or streaming right now, and which take
   vsl_rec stop                       stop it (vsl stop: copy, review, desk back)
   vsl_take start NAME --said W | stop  the whole after-VSL sequence in ONE command (knowledge#15327, Q20): stop OBS, QA the take
-                                     (length, 1080p, audio, no black), archive to Ra + Drive, label kept on PASS, post one line to Vizier.
-  quick_edit FILE --old A --new B [--shot] [--msg M]   a small edit IN PLACE (job-post text, diagram state, Vizier script, an Eagle Eye
+                                     (length, 1080p, audio, no black), archive to Ra + Drive, label kept on PASS, post one line to Eagle Live.
+  quick_edit FILE --old A --new B [--shot] [--msg M]   a small edit IN PLACE (job-post text, diagram state, Eagle Live script, an Eagle Eye
                                      column swap; knowledge#15102): edit the live file, read it back, take a proof frame of Desk
                                      Horus (--shot), then commit as the fleet bot and push in the BACKGROUND (never waits on git).
                                      `quick_edit status` lists commits not yet pushed / failed. Done = visible on the surface in < 60 s.
@@ -82,11 +82,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-KB = Path(os.environ.get("HORUS_KB") or os.environ.get("KNOWLEDGE_DIR") or next((d for d in (Path.home() / ".local/share/vizier/knowledge", Path("/srv/utopia-fleet/lib")) if d.is_dir()), Path("/srv/utopia-fleet/lib")))   # the knowledge checkout (records and registry)
+KB = Path(os.environ.get("HORUS_KB") or os.environ.get("KNOWLEDGE_DIR") or next((d for d in (Path.home() / ".local/share/eagle-live/knowledge", Path("/srv/utopia-fleet/lib")) if d.is_dir()), Path("/srv/utopia-fleet/lib")))   # the knowledge checkout (records and registry)
 FAST = Path(os.environ.get("HORUS_FAST", Path(__file__).resolve().parent.parent / "laptop/fast.py"))
 EAGLE = os.environ.get("HORUS_EAGLE_URL", "http://127.0.0.1:8097")
-# the display server on :18787 serves the bars (the ETH app connects there); vizier.service on :8786 has no bar (knowledge#14720)
-VIZIER = os.environ.get("HORUS_VIZIER_URL", "http://127.0.0.1:8786")
+# the display server on :18787 serves the bars (the ETH app connects there); eagle-live.service on :8786 has no bar (knowledge#14720)
+EAGLE_LIVE = os.environ.get("HORUS_EAGLE_LIVE_URL", "http://127.0.0.1:8786")
 PJ_HUB = os.environ.get("PJ_HUB", "http://127.0.0.1:8783").rstrip("/")   # projector-hub, the architect's unit on Ra
 LANES = {"upwork", "sekhmet", "atlas", "rahman", "purser"}
 DRY = os.environ.get("HORUS_TOOLS_DRYRUN") == "1"
@@ -144,7 +144,7 @@ def lease_retry(first: tuple[int, str], again) -> tuple[int, str]:
 
 
 def fast(*args: str) -> tuple[int, str]:
-    # knowledge#14775: horus's verbs are one-shot, so each frees ETH when it returns (Vizier clickable within 2 s)
+    # knowledge#14775: horus's verbs are one-shot, so each frees ETH when it returns (Eagle Live clickable within 2 s)
     args = (*args, "--release")
     return lease_retry(run(["python3", str(FAST), *args]), lambda: run(["python3", str(FAST), *args]))
 
@@ -161,10 +161,10 @@ def windows(rows: list[list[str]] | None = None) -> list[str]:
             if f[1] != "-32000" and f[6] not in ("Program Manager", "Windows Input Experience")]
 
 
-# knowledge#14100, Tyler 2026-11-16 09:29Z: "Vizier is too fucking big. It doesn't take up the bottom left half... It's
+# knowledge#14100, Tyler 2026-11-16 09:29Z: "Eagle Live is too fucking big. It doesn't take up the bottom left half... It's
 # too tall right now. ... Horus has all these fucking browsers open ... You were telling me OBS is running. OBS is not
 # fucking running." So laptop_state READS all three and says them; a claim about OBS is made from that line only.
-SLOT_TOL = 0.06   # Vizier may exceed its slot (half the screen each way) by 6% before it counts as too big
+SLOT_TOL = 0.06   # Eagle Live may exceed its slot (half the screen each way) by 6% before it counts as too big
 BROWSERS = ("chrome", "msedge", "firefox", "brave", "opera")
 PROCS_PS = ("Get-Process obs64,obs32," + ",".join(BROWSERS) + " -ErrorAction SilentlyContinue | "
             "Group-Object ProcessName | ForEach-Object { $_.Name + ' ' + $_.Count }")
@@ -176,23 +176,23 @@ def screen(check_out: str) -> tuple[int, int]:
     return (int(m.group(1)), int(m.group(2))) if m else (1920, 1200)
 
 
-def vizier_fit(rows: list[list[str]], sw: int, sh: int) -> str:
-    """Vizier against its bottom-left slot: 'Vizier OK …' | 'Vizier TOO BIG …' | 'Vizier minimized' | 'Vizier NOT on screen'."""
-    vz = next((f for f in rows if f[6] == "Utopia Vizier" and f[5] == "Tauri Window"), None)
+def eagle_live_fit(rows: list[list[str]], sw: int, sh: int) -> str:
+    """Eagle Live against its bottom-left slot: 'Eagle Live OK …' | 'Eagle Live TOO BIG …' | 'Eagle Live minimized' | 'Eagle Live NOT on screen'."""
+    vz = next((f for f in rows if f[6] == "Utopia Eagle Live" and f[5] == "Tauri Window"), None)
     if not vz:
-        return "Vizier NOT on screen"
+        return "Eagle Live NOT on screen"
     try:
         x, y, w, h = (int(v) for v in vz[1:5])
     except ValueError:
-        return "Vizier size UNKNOWN"
+        return "Eagle Live size UNKNOWN"
     if x <= -30000:
-        return "Vizier minimized"
+        return "Eagle Live minimized"
     big = [what for what, have, limit in (("tall", h, sh / 2), ("wide", w, sw / 2)) if have > limit * (1 + SLOT_TOL)]
     where = f"{w}x{h} at {x},{y}"
     if big:
-        return (f"Vizier TOO BIG ({where}; too {' and '.join(big)} for the bottom-left half {sw // 2}x{sh // 2}; "
-                "fix: laptop_do vizier-slot)")
-    return f"Vizier OK ({where})"
+        return (f"Eagle Live TOO BIG ({where}; too {' and '.join(big)} for the bottom-left half {sw // 2}x{sh // 2}; "
+                "fix: laptop_do eagle-live-slot)")
+    return f"Eagle Live OK ({where})"
 
 
 def procs() -> dict[str, int] | None:
@@ -367,14 +367,14 @@ def laptop_state(_a: list[str]) -> int:
         n = {b: p[b] for b in BROWSERS if p.get(b)}
         br = ("; browsers: " + ", ".join(f"{b} x{c}" for b, c in n.items()) +
               " (eth-watch kills any not in a live call)") if n else "; browsers: none"
-    fit = vizier_fit(rows, *screen(out))
+    fit = eagle_live_fit(rows, *screen(out))
     return say(f"{fixed}laptop up; front: {w[0] if w else 'nothing'}; showing: {' | '.join(w[:6]) or 'nothing'}; "
                f"{fit}; {obs}{br}; {audio_last()}")
 
 
-# Vizier back in its launch slot (main.rs slot()): bottom-left of the work area, half the screen
+# Eagle Live back in its launch slot (main.rs slot()): bottom-left of the work area, half the screen
 # each way, topmost, and REMEMBERED in window.json, the app reopens there.
-VIZIER_SLOT_PS = r"""Add-Type @'
+EAGLE_LIVE_SLOT_PS = r"""Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices;
 public class VS { public delegate bool EP(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EP f, IntPtr l);
@@ -383,15 +383,15 @@ public class VS { public delegate bool EP(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int hh, uint f);
   public static IntPtr ForPid(uint pid){ IntPtr f=IntPtr.Zero; EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p);
-      if(p==pid){ var s=new StringBuilder(256); GetWindowText(h,s,256); if(s.ToString()=="Utopia Vizier"){ f=h; return false; } } return true; }, IntPtr.Zero); return f; } }
+      if(p==pid){ var s=new StringBuilder(256); GetWindowText(h,s,256); if(s.ToString()=="Utopia Eagle Live"){ f=h; return false; } } return true; }, IntPtr.Zero); return f; } }
 '@
 Add-Type -AssemblyName System.Windows.Forms
-$p = Get-Process vizier -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $p) { 'NO VIZIER'; exit 1 }
-$h = [VS]::ForPid([uint32]$p.Id); if ($h -eq [IntPtr]::Zero) { 'NO VIZIER WINDOW'; exit 1 }
+$p = Get-Process eagle-live -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $p) { 'NO EAGLE_LIVE'; exit 1 }
+$h = [VS]::ForPid([uint32]$p.Id); if ($h -eq [IntPtr]::Zero) { 'NO EAGLE_LIVE WINDOW'; exit 1 }
 $s = [System.Windows.Forms.Screen]::PrimaryScreen; $wa = $s.WorkingArea
 $w = [int]($s.Bounds.Width / 2); $hh = [int]($s.Bounds.Height / 2); $x = $s.Bounds.Left; $y = $wa.Bottom - $hh
 [VS]::ShowWindow($h, 9) | Out-Null; [VS]::SetWindowPos($h, [IntPtr](-1), $x, $y, $w, $hh, 0x0050) | Out-Null
-[IO.File]::WriteAllText('C:\Users\Public\vizier\window.json', ('{{"x":{0},"y":{1},"w":{2},"h":{3}}}' -f $x, $y, $w, $hh))
+[IO.File]::WriteAllText('C:\Users\Public\eagle-live\window.json', ('{{"x":{0},"y":{1},"w":{2},"h":{3}}}' -f $x, $y, $w, $hh))
 "slot $x,$y ${w}x$hh"
 """
 
@@ -460,7 +460,7 @@ def laptopd_call(verb: str, args: list[str]) -> tuple[bool, dict]:
 
 
 def laptopd_name(words: list[str]) -> bool:
-    """A name in laptop/laptop-names.json (eagle-eye, occ, drive, obs, vizier, or a spoken form of one)."""
+    """A name in laptop/laptop-names.json (eagle-eye, occ, drive, obs, eagle_live, or a spoken form of one)."""
     if str(LAPTOPD_DIR) not in sys.path:
         sys.path.insert(0, str(LAPTOPD_DIR))
     try:
@@ -483,9 +483,9 @@ def laptop_open(rest: list[str]) -> int:
 
 def laptop_do(a: list[str], _healed: bool = False) -> int:
     if not a:
-        return say("usage: laptop_do open eagle-eye|occ|drive|obs|vizier|URL [--full] | focus TITLE | close TITLE | desk TITLE "
-                   "| open eagle PAGE (Desk Horus) | vizier TEXT | obs start|stop|status "
-                   "| key KEYS | type TEXT | click X Y | scroll N | vizier-slot | timings", 2)
+        return say("usage: laptop_do open eagle-eye|occ|drive|obs|eagle_live|URL [--full] | focus TITLE | close TITLE | desk TITLE "
+                   "| open eagle PAGE (Desk Horus) | eagle_live TEXT | obs start|stop|status "
+                   "| key KEYS | type TEXT | click X Y | scroll N | eagle-live-slot | timings", 2)
     verb, rest = a[0], a[1:]
     # Tier 1 (laptopd): a named window or a URL is one deterministic call with its own read-back + proof shot. `focus NAME`
     # is the voice gateway's "show NAME" (actions.yaml laptop.show -> laptop.focus), so a name there opens it too.
@@ -499,8 +499,8 @@ def laptop_do(a: list[str], _healed: bool = False) -> int:
         return timed(verb, lambda: verb_readback(verb, " ".join(rest), a))
     if verb in ("arrange", "default-view"):   # NO DEFAULT VIEW (Tyler 2026-11-21, caps): no verb rearranges his screen wholesale
         return say(f"laptop_do {verb}: removed: no default view (Tyler 2026-11-21); move the one window he named", 2)
-    if verb == "vizier" and rest:
-        return timed(verb, lambda: vizier_push(rest))
+    if verb == "eagle_live" and rest:
+        return timed(verb, lambda: eagle_live_push(rest))
     if verb == "obs" and rest[:1] in (["start"], ["stop"], ["status"]):
         return timed(verb, lambda: vsl_rec(rest if rest[0] != "start" else ["start", *rest[1:]]))
     if verb == "desk" and rest:   # switch the Moonlight desk: the window whose title carries the desk name
@@ -509,8 +509,8 @@ def laptop_do(a: list[str], _healed: bool = False) -> int:
         return timed(verb, lambda: eagle_open(rest[1:] or ["home"]))
     if verb == "timings" and not rest:
         return say(timing_report())
-    if verb == "vizier-slot" and not rest:
-        rc, out = fast("ps", VIZIER_SLOT_PS)
+    if verb == "eagle-live-slot" and not rest:
+        rc, out = fast("ps", EAGLE_LIVE_SLOT_PS)
     elif verb in ("focus", "key", "type") and rest:
         rc, out = fast(verb, " ".join(rest))
     elif verb == "click" and len(rest) == 2:
@@ -534,10 +534,10 @@ def laptop_do(a: list[str], _healed: bool = False) -> int:
         return say(f"laptop_do {verb} failed: {out.strip()[:160]}", 1)
     if DRY:
         return say(f"done: {verb} {' '.join(rest)}".strip())
-    if verb == "vizier-slot":   # read it back: the rect the laptop reports now, against the slot
+    if verb == "eagle-live-slot":   # read it back: the rect the laptop reports now, against the slot
         _, chk = fast("check")
-        fit = vizier_fit(window_rows(), *screen(chk))
-        return say(f"done: vizier-slot; {fit}", 0 if fit.startswith("Vizier OK") else 1)
+        fit = eagle_live_fit(window_rows(), *screen(chk))
+        return say(f"done: eagle-live-slot; {fit}", 0 if fit.startswith("Eagle Live OK") else 1)
     w = windows()
     front = w[0] if w else "nothing"
     if verb == "focus" and " ".join(rest).lower() not in front.lower():
@@ -689,22 +689,22 @@ def wall_state(_a: list[str]) -> int:
     return say("projector shows " + "; ".join(bits))
 
 
-def vizier_push(a: list[str]) -> int:
+def eagle_live_push(a: list[str]) -> int:
     text = " ".join(a).strip()
     if not text:
-        return say("usage: vizier_push TEXT", 2)
+        return say("usage: eagle_live_push TEXT", 2)
     if DRY:
         with open(os.environ.get("HORUS_TOOLS_DRYLOG", os.devnull), "a") as f:
-            f.write(f"POST {VIZIER}/push {json.dumps({'text': text})}\n")
-        return say("on Vizier (1 bar)")
-    req = urllib.request.Request(f"{VIZIER}/push", data=json.dumps({"text": text}).encode(),
+            f.write(f"POST {EAGLE_LIVE}/push {json.dumps({'text': text})}\n")
+        return say("on Eagle Live (1 bar)")
+    req = urllib.request.Request(f"{EAGLE_LIVE}/push", data=json.dumps({"text": text}).encode(),
                                  headers={"Content-Type": "application/json"}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=5) as r:
             n = json.load(r).get("clients", 0)
     except Exception as e:  # noqa: BLE001
-        return say(f"vizier_push failed: {e}", 1)
-    return say(f"on Vizier ({n} bar{'s' if n != 1 else ''})" if n else "Vizier has no bar connected; nobody saw it", 0 if n else 1)
+        return say(f"eagle_live_push failed: {e}", 1)
+    return say(f"on Eagle Live ({n} bar{'s' if n != 1 else ''})" if n else "Eagle Live has no bar connected; nobody saw it", 0 if n else 1)
 
 
 MOUTH_OFF = Path(os.environ.get("VSL_MOUTH_OFF", Path.home() / ".local/state/vsl/mouth-off"))   # present = my mouth is off
@@ -915,7 +915,7 @@ EDIT_LOG = FRAMES / "quick-edit.log"
 
 def edit_roots() -> list[Path]:
     env = os.environ.get("HORUS_EDIT_ROOTS")
-    raw = env.split(":") if env else [str(KB), str(Path.home() / "dev/eagle-eye"), str(Path.home() / ".local/share/vizier")]
+    raw = env.split(":") if env else [str(KB), str(Path.home() / "dev/eagle-eye"), str(Path.home() / ".local/share/eagle-live")]
     return [Path(r).resolve() for r in raw if r]
 
 
@@ -1134,7 +1134,7 @@ def speak_gate(a: list[str]) -> int:
         time.sleep(0.5)
 
 
-TOOLS = {f.__name__: f for f in (laptop_state, laptop_fix, laptop_audio_check, mic_gain, obs_mic, laptop_do, desk_do, desk_run, eagle_read, eagle_open, wall_state, vizier_push,
+TOOLS = {f.__name__: f for f in (laptop_state, laptop_fix, laptop_audio_check, mic_gain, obs_mic, laptop_do, desk_do, desk_run, eagle_read, eagle_open, wall_state, eagle_live_push,
                                  vsl_rec, asks, lane_ping, quick_edit, heard, say_lint, speak_gate)}
 
 

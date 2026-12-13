@@ -5,7 +5,7 @@ Chrome window (profile operator@example.com), not Moonlight (`bin/vsl` = vsl_lap
 `vsl_rec status`, `vsl check`, `laptop_state`, `mic_gain`.
 
 ## A. "VSL for <client>" (set up the take; start nothing)
-1. `~/.local/state/vizier-display/load-package.sh <slug>` (needs pending/<slug>-{tyler,horus}-script.md; it backs up the
+1. `~/.local/state/eagle-live-display/load-package.sh <slug>` (needs pending/<slug>-{tyler,horus}-script.md; it backs up the
    live prompter, pushes both scripts, turns prompter follow off). Missing files: say so in one line, stop.
 2. Laptop Chrome window stays WINDOWED (never F11, never fullscreen; tabs and URL bar visible, Tyler 11-18) with TWO
    tabs (no OCC tab: the OCC is on the projector): 1 the diagram `https://architecture.utopiamodels.ai/command-center#beat=0`,
@@ -14,7 +14,7 @@ Chrome window (profile operator@example.com), not Moonlight (`bin/vsl` = vsl_lap
    hit it: click inside OBS, `laptop_do key F11`, read `laptop_do shot`).
 3. OBS scene `VSL`: demo window plus the camera picture-in-picture. `vsl check` runs in a background Agent
    (`run_in_background: true`); every BROKEN is fixed, a WAITING camera (luma 0) is just the lens cover.
-4. Vizier bar showing: `laptop_state` (Vizier at its bottom-left slot, else `laptop_do vizier-slot`).
+4. Eagle Live bar showing: `laptop_state` (Eagle Live at its bottom-left slot, else `laptop_do eagle-live-slot`).
 5. `mic_gain 15` (read back). Release the device lease after driving the laptop.
 6. Say one line: "READY, <client>." Never `vsl_rec start`, never `vsl-live`.
 
@@ -31,7 +31,7 @@ Chrome window (profile operator@example.com), not Moonlight (`bin/vsl` = vsl_lap
   silent for the whole take. `cue_driver.py --manual Cn` runs one laptop cue by hand; never open a window over the capture.
 
 ## C. "Stop recording"
-1. `vsl_rec stop` (or `vsl_take stop`: stop, QA, archive to Ra + Drive, label kept on PASS, one Vizier line).
+1. `vsl_rec stop` (or `vsl_take stop`: stop, QA, archive to Ra + Drive, label kept on PASS, one Eagle Live line).
 2. `vsl_qa latest` (length, 1080p, audio, black frames; exit 1 = FAIL). Copy to `~/vsl-takes/`. On Nova make the MP4
    world-readable: `ssh nova chmod a+r <path>`. The client file must be under 25 MB (`vsl export <take.mp4>`).
 3. Transcript screen (rules from the upwork lane, fleetmail 11208), FAIL on any: spoken email, phone, link or domain;

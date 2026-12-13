@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """script_list [--pending DIR] [--live FILE] — every pending VSL script with mtime and word count, and a `*LOADED*` marker on the one
-Vizier holds (knowledge#16394 d). Loaded = the pending file whose text equals the live speaker script (whitespace-normalised); at most
+Eagle Live holds (knowledge#16394 d). Loaded = the pending file whose text equals the live speaker script (whitespace-normalised); at most
 one marker (the newest match). Exit 1 when the live script matches no pending file (marker would lie), 0 otherwise.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-STATE = Path(os.environ.get("VIZIER_STATE", Path.home() / ".local/state/vizier-display"))
+STATE = Path(os.environ.get("EAGLE_LIVE_STATE", Path.home() / ".local/state/eagle-live-display"))
 
 
 def words(t: str) -> int:
@@ -48,7 +48,7 @@ def main(argv: list[str]) -> int:
     rows = listing(pending, live.read_text() if live.is_file() else None)
     print(render(rows))
     if live.is_file() and not any(r["loaded"] for r in rows):
-        print("script_list: the live Vizier script matches no pending file", file=sys.stderr)
+        print("script_list: the live Eagle Live script matches no pending file", file=sys.stderr)
         return 1
     return 0
 

@@ -4,7 +4,7 @@
 Reads three live sources, prints <= 2.6 KB, and (with --hook) prints only when the block CHANGED since the last print:
   e  Eagle Eye hunts   /srv/eagle-eye/data/data.json       (hunts.<id>.sent / answered / status, updated)
   v  VSL studio rows   /srv/eagle-eye/data/studio.json     (clients[].name + stage)
-  z  Vizier script     http://127.0.0.1:8786/prompter/context  (what is on the prompter now)
+  z  Eagle Live script     http://127.0.0.1:8786/prompter/context  (what is on the prompter now)
 
     horus_status.py            print the block
     horus_status.py --hook     UserPromptSubmit form: print only on change (state in ~/.cache/horus_status.sha)
@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 EE = Path(os.environ.get("HORUS_EE_DIR", "/srv/eagle-eye/data"))
-VIZIER = os.environ.get("HORUS_VIZIER_URL", "http://127.0.0.1:8786/prompter/context")
+EAGLE_LIVE = os.environ.get("HORUS_EAGLE_LIVE_URL", "http://127.0.0.1:8786/prompter/context")
 STATE = Path(os.environ.get("HORUS_STATUS_STATE", Path.home() / ".cache" / "horus_status.sha"))
 MAX = 2600
 
@@ -50,21 +50,21 @@ def studio(d: dict) -> str:
     return "VSL studio: " + ("; ".join(rows) or "no clients")
 
 
-def vizier(d) -> str:
+def eagle_live(d) -> str:
     if isinstance(d, dict):
         t = d.get("title") or d.get("script") or d.get("name") or json.dumps(d)[:200]
-        return f"Vizier prompter: {str(t)[:200]}"
-    return f"Vizier prompter: {str(d)[:200]}"
+        return f"Eagle Live prompter: {str(t)[:200]}"
+    return f"Eagle Live prompter: {str(d)[:200]}"
 
 
-def block(ee: Path = EE, vizier_url: str = VIZIER) -> str:
+def block(ee: Path = EE, eagle_live_url: str = EAGLE_LIVE) -> str:
     lines = []
     for label, fn, name in (("e", eagle, "data.json"), ("v", studio, "studio.json")):
         d, err = _load(ee / name)
         lines.append(fn(d) if d is not None else f"{label}: unreadable ({err})")
     try:
-        with urllib.request.urlopen(vizier_url, timeout=2) as r:
-            lines.append(vizier(json.loads(r.read())))
+        with urllib.request.urlopen(eagle_live_url, timeout=2) as r:
+            lines.append(eagle_live(json.loads(r.read())))
     except Exception as ex:
         lines.append(f"z: unreadable ({type(ex).__name__})")
     return ("[horus status]\n" + "\n".join(lines))[:MAX]

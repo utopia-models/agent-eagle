@@ -21,7 +21,7 @@ def test_pass_runs_every_step_in_order_and_labels_kept():
     log = []
     rc, lines = vt.finish(fake(0, QA_PASS, log))
     assert rc == 0
-    assert [l.split()[0].replace("python3", "python") for l in log] == ["vsl_rec", "obs_mic", "vsl_qa", "python", "python", "vizier_push"]
+    assert [l.split()[0].replace("python3", "python") for l in log] == ["vsl_rec", "obs_mic", "vsl_qa", "python", "python", "eagle_live_push"]
     assert "keep take1.mkv --label kept" in log[4]
     assert log[3].endswith("sync --once")
 

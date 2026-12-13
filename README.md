@@ -16,6 +16,6 @@ Read `desk/VSL-RUNBOOK.md` for how a take is run, then `desk/README.md`.
 
 Conversation transcripts, replay cases built from them, contact records and device addresses are private and were removed. Nothing in this repository holds a secret.
 
-Pairs with [One-Shot](https://github.com/utopia-models/one-shot) (what turns the take into outreach), [Vizier](https://github.com/utopia-models/vizier) and [Eagle Eye](https://github.com/utopia-models/eagle-eye). Architecture: https://oss.utopiamodels.ai/architecture.html
+Pairs with [One-Shot](https://github.com/utopia-models/one-shot) (what turns the take into outreach), [Eagle Live](https://github.com/utopia-models/eagle-live) and [Eagle Eye](https://github.com/utopia-models/eagle-eye). Architecture: https://oss.utopiamodels.ai/architecture.html
 
 License: Apache-2.0.

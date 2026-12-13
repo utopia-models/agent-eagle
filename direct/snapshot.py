@@ -7,7 +7,7 @@ block the prompt. A source that cannot be read prints `unreadable: <why>`, never
 
 Sections (each stamped with the time it was READ, `read_at`):
   queue     Eagle Eye jobs: state, countdown label (autosend.status), claimed         (VSL_JOBS_DIR, vsl/autosend.py)
-  vizier    what Vizier has loaded: script id (slug), row, armed, clip banner         (GET $VIZIER_URL/state, Ra 127.0.0.1:18787)
+  eagle_live    what Eagle Live has loaded: script id (slug), row, armed, clip banner         (GET $EAGLE_LIVE_URL/state, Ra 127.0.0.1:18787)
   obs       recording or idle, current scene                                           (obs-websocket v5, $OBS_HOSTPORT)
   contract  version + sha of the VSL contract                                          (vsl/contract/contract.py)
   domains   the last 20 lines of _shots/stream-vsl/DOMAINS.md                          ($DOMAINS_MD)
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 MAX_AGE_S = 120
 DOMAINS_LINES = 20
-VIZIER_URL = os.environ.get("VIZIER_URL", "http://127.0.0.1:18787")
+EAGLE_LIVE_URL = os.environ.get("EAGLE_LIVE_URL", "http://127.0.0.1:18787")
 OBS_HOSTPORT = os.environ.get("OBS_HOSTPORT", "127.0.0.1:4455")
 DOMAINS_MD = os.environ.get("DOMAINS_MD", "/home/agent/dev/utopia-models/_shots/stream-vsl/DOMAINS.md")
 CONTRACT_DIR = Path(os.environ.get("VSL_CONTRACT_DIR", TOOLS.parent / "vsl" / "contract"))
@@ -58,8 +58,8 @@ def read_queue():
     return {"jobs": rows, "counts": {s: sum(1 for r in rows if r["state"] == s) for s in sorted({r["state"] for r in rows})}}
 
 
-def read_vizier():
-    with urllib.request.urlopen(VIZIER_URL.rstrip("/") + "/state", timeout=3) as r:
+def read_eagle_live():
+    with urllib.request.urlopen(EAGLE_LIVE_URL.rstrip("/") + "/state", timeout=3) as r:
         s = json.loads(r.read())
     keep = ("slug", "script", "script_id", "row", "cursor", "position", "armed", "clip_banner", "mode")
     return {k: s[k] for k in keep if k in s} or {"state_keys": sorted(s)[:20]}
@@ -129,7 +129,7 @@ def read_domains():
     return {"path": DOMAINS_MD, "lines": lines[-DOMAINS_LINES:]}
 
 
-READERS = {"queue": read_queue, "vizier": read_vizier, "obs": read_obs, "contract": read_contract, "domains": read_domains}
+READERS = {"queue": read_queue, "eagle_live": read_eagle_live, "obs": read_obs, "contract": read_contract, "domains": read_domains}
 
 
 def build(readers=None, now=time.time):
@@ -159,8 +159,8 @@ def render(snap, now=time.time):
     out.append(f"Eagle Eye queue ({age(q)}): " + (f"unreadable: {q['error']}" if "error" in q else
                (", ".join(f"{k}={v}" for k, v in q["counts"].items()) or "empty") +
                "".join(f"\n  - {r['key']} {r['state']} {r['label']}".rstrip() for r in q["jobs"][:12])))
-    v = snap["vizier"]
-    out.append(f"Vizier ({age(v)}): " + (f"unreadable: {v['error']}" if "error" in v else json.dumps({k: x for k, x in v.items() if k != 'read_at'})))
+    v = snap["eagle_live"]
+    out.append(f"Eagle Live ({age(v)}): " + (f"unreadable: {v['error']}" if "error" in v else json.dumps({k: x for k, x in v.items() if k != 'read_at'})))
     o = snap["obs"]
     out.append(f"OBS ({age(o)}): " + (f"unreadable: {o['error']}" if "error" in o else f"{o['state']}, scene {o['scene']}"))
     c = snap["contract"]

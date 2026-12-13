@@ -101,7 +101,7 @@ def patch(m):
         return True, "no desk mode: the laptop Chrome window is the picture"
 
     def eth_apps(self):
-        out = m.ethps("(Get-Process chrome,vizier -ErrorAction SilentlyContinue | Select -Expand Name | Sort -Unique) -join ','")
+        out = m.ethps("(Get-Process chrome,eagle-live -ErrorAction SilentlyContinue | Select -Expand Name | Sort -Unique) -join ','")
         have = set(filter(None, (out.splitlines() or [""])[-1].split(",")))
         return (have - {"chrome"}) | ({"Moonlight"} if "chrome" in have else set())   # cmd_check's token; relabelled on print
 

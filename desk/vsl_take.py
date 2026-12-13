@@ -9,7 +9,7 @@
   2 qa       vsl_qa latest: length, 1080p, audio present, no black run. PASS/FAIL is the take's verdict
   3 archive  vsl_archive sync --once: laptop -> Ra (sha256) -> Drive (md5) -> prune the laptop (its own safety rules)
   4 label    PASS -> `vsl_archive keep TAKE --label kept` (a FAIL take is archived but never labelled kept)
-  5 post     vizier_push one line with the verdict + Ra/Drive state (the OCC / Vizier bar Tyler already watches)
+  5 post     eagle_live_push one line with the verdict + Ra/Drive state (the OCC / Eagle Live bar Tyler already watches)
 
 A failing step is reported and the later steps still run when they do not depend on it (archive runs even when QA
 fails: the take is evidence either way). Exit 0 only when every step passed and the QA verdict is PASS.
@@ -49,7 +49,7 @@ QC = Path(os.environ.get("VSL_QC_FILE") or Path.home() / ".local/state/vsl/qc.js
 
 
 def write_qc(name: str, passed: bool, verdict: str, steps: list[str], path: Path = QC) -> None:
-    """The QC tab's source (B8 of #14969): the last take's QA verdict, read by Vizier and the gateway."""
+    """The QC tab's source (B8 of #14969): the last take's QA verdict, read by Eagle Live and the gateway."""
     import json, time
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"take": name, "pass": passed, "verdict": verdict, "steps": steps, "at": int(time.time())}, indent=1))
@@ -86,7 +86,7 @@ def finish(run=sh, name: str = "") -> tuple[int, list[str]]:
         lines.append("label: skipped (take not PASS or unnamed)")
     write_qc(name, qa_pass, verdict.group(1).strip() if verdict else qa[-120:], lines)
     summary = f"VSL take {name or '?'}: {'PASS' if ok else 'CHECK'} — " + "; ".join(l.split(":")[0] + " " + ("ok" if ": ok" in l else "no") for l in lines)
-    rc, out = run([str(BIN / "vizier_push"), summary], 60)
+    rc, out = run([str(BIN / "eagle_live_push"), summary], 60)
     step("post", rc == 0, out[-80:])
     return (0 if ok else 1), lines
 

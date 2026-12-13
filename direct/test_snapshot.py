@@ -5,7 +5,7 @@ import changes, snapshot
 
 T0 = 1_000_000.0
 OK = {"queue": lambda: {"jobs": [{"key": "9263", "title": "t", "state": "waiting", "label": "Intro sends in 10:00", "remaining_s": 600}], "counts": {"waiting": 1}},
-      "vizier": lambda: {"slug": "9263", "row": 3, "armed": False},
+      "eagle_live": lambda: {"slug": "9263", "row": 3, "armed": False},
       "obs": lambda: {"recording": False, "state": "idle", "scene": "VSL"},
       "contract": lambda: {"version": 12, "sha": "26ba9c61d3be"},
       "domains": lambda: {"path": "x", "lines": [f"l{i}" for i in range(20)]}}

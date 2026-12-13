@@ -10,7 +10,7 @@ StartRecord only, stop = StopRecord only, no script, no layout):
   3 record  `vsl rec dryrun-<date>` (OBS StartRecord), wait --secs, `vsl stop --fast` (OBS StopRecord + copy).
   4 qa      `vsl_qa latest` on that take: length, 1080p, audio level, black-frame count.
 A verdict file <out>/dryrun.json (+ dryrun.png: the desk, a frame of the take) is written every run. FAIL -> one loud board
-alert (fleet-notify.sh --alert, upserted: one issue however many nights fail) and a Vizier line; PASS resolves it. Steps are
+alert (fleet-notify.sh --alert, upserted: one issue however many nights fail) and an Eagle Live line; PASS resolves it. Steps are
 plain callables so the test runs them against fakes. 'Ready' is never said unless dryrun.json is PASS and under 26 h old
 (`vsl_dryrun.py --fresh`, exit 0 only then).
 """
@@ -104,7 +104,7 @@ def publish(res: dict, out: Path, run=sh) -> None:
         body.write_text("The nightly VSL dry run FAILED; 'ready' must not be said until it passes.\n\n"
                         + "\n".join(f"- {p}" for p in res["problems"]) + f"\n\nsteps: {res['steps']}\nscreenshot: {res['screenshot']}\n")
         run(["bash", str(NOTIFY), "--alert", TITLE, str(body)], 60)
-        run([str(BIN / "vizier_push"), "VSL dry run FAILED: " + "; ".join(res["problems"])[:200]], 30)
+        run([str(BIN / "eagle_live_push"), "VSL dry run FAILED: " + "; ".join(res["problems"])[:200]], 30)
     else:
         body.write_text("dry run passed\n")
         run(["bash", str(NOTIFY), "--resolve", TITLE, str(body)], 60)

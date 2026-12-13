@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """Replay test (knowledge#14100): Tyler, 2026-11-16 09:29Z, said twice in one breath (and a third time 21:13Z):
-"Vizier is too fucking big. It doesn't take up the bottom left half... It's too tall right now. In addition, Horus has
+"Eagle Live is too fucking big. It doesn't take up the bottom left half... It's too tall right now. In addition, Horus has
 all these fucking browsers open... You were telling me OBS is running. OBS is not fucking running."
 
 The situation is replayed against horus's own tools (horus_tools.py), with the laptop and Desk Horus faked at the
 command boundary (fast.py / desk-input), so nothing touches a device:
 
-  1. Vizier 960x1140 on the 1920x1200 panel (the whole left column): `laptop_state` must SAY it is too big / too tall
-     and name the fix; a slot-sized Vizier must read OK.
+  1. Eagle Live 960x1140 on the 1920x1200 panel (the whole left column): `laptop_state` must SAY it is too big / too tall
+     and name the fix; a slot-sized Eagle Live must read OK.
   2. No obs64 process on the laptop: `laptop_state` must say "OBS NOT running" (read from the process list, now);
      with obs64 running it says "OBS running"; a failed read says UNKNOWN, never running.
   3. Browsers: `laptop_state` names browser processes on the laptop; `desk_do close-extra` closes every Desk Horus
      tab except the visible one (through deskd's `desk-input close TARGET`, which this change adds) and reads back.
-  4. `laptop_do vizier-slot` puts Vizier back (half the screen each way, bottom-left) and checks the rect after.
+  4. `laptop_do eagle-live-slot` puts Eagle Live back (half the screen each way, bottom-left) and checks the rect after.
 
-Fails on main (laptop_state says nothing about Vizier's size, OBS or browsers; no vizier-slot, tabs or close-extra
+Fails on main (laptop_state says nothing about Eagle Live's size, OBS or browsers; no eagle-live-slot, tabs or close-extra
 verbs; deskd's CLI has no `close`). Passes with the change:
 
-    python3 eagle/desk/test_vizier_obs_browsers.py
+    python3 eagle/desk/test_eagle_live_obs_browsers.py
 """
 import importlib.machinery
 import importlib.util
@@ -43,8 +43,8 @@ D = importlib.util.module_from_spec(_spec)
 _loader.exec_module(D)
 
 MOON = ["101", "0", "0", "1920", "1140", "SDL_app", "Server Ra · Desk horus - Moonlight"]
-TALL = ["202", "0", "0", "960", "1140", "Tauri Window", "Utopia Vizier"]   # what Tyler saw: the whole left column
-SLOT = ["202", "0", "540", "960", "600", "Tauri Window", "Utopia Vizier"]   # the slot: bottom-left, half each way
+TALL = ["202", "0", "0", "960", "1140", "Tauri Window", "Utopia Eagle Live"]   # what Tyler saw: the whole left column
+SLOT = ["202", "0", "540", "960", "600", "Tauri Window", "Utopia Eagle Live"]   # the slot: bottom-left, half each way
 
 
 class Laptop:
@@ -64,7 +64,7 @@ class Laptop:
             if verb == "ps" and "Get-Process obs64" in cmd[3]:
                 return self.ps_rc, self.procs
             if verb == "ps" and "SetWindowPos" in cmd[3]:
-                self.rows = [SLOT if r[6] == "Utopia Vizier" else r for r in self.rows]
+                self.rows = [SLOT if r[6] == "Utopia Eagle Live" else r for r in self.rows]
                 return 0, "slot 0,540 960x600"
         if cmd[:2] == ["desk-input", "tabs"]:
             return 0, __import__("json").dumps(self.tabs)
@@ -81,22 +81,22 @@ def call(fn, args, fake):
     return rc, buf.getvalue()
 
 
-class VizierSize(unittest.TestCase):
-    def test_too_tall_vizier_is_said(self):
+class EagleLiveSize(unittest.TestCase):
+    def test_too_tall_eagle_live_is_said(self):
         rc, out = call(T.laptop_state, [], Laptop([TALL, MOON], "chrome 3"))
-        self.assertIn("Vizier TOO BIG", out)
+        self.assertIn("Eagle Live TOO BIG", out)
         self.assertIn("too tall", out)
-        self.assertIn("laptop_do vizier-slot", out)
+        self.assertIn("laptop_do eagle-live-slot", out)
 
-    def test_slot_vizier_reads_ok(self):
+    def test_slot_eagle_live_reads_ok(self):
         _, out = call(T.laptop_state, [], Laptop([SLOT, MOON]))
-        self.assertIn("Vizier OK (960x600 at 0,540)", out)
+        self.assertIn("Eagle Live OK (960x600 at 0,540)", out)
 
-    def test_vizier_slot_puts_it_back_and_reads_it(self):
+    def test_eagle_live_slot_puts_it_back_and_reads_it(self):
         fake = Laptop([TALL, MOON])
-        rc, out = call(T.laptop_do, ["vizier-slot"], fake)
+        rc, out = call(T.laptop_do, ["eagle-live-slot"], fake)
         self.assertEqual(rc, 0, out)
-        self.assertIn("Vizier OK (960x600 at 0,540)", out)
+        self.assertIn("Eagle Live OK (960x600 at 0,540)", out)
         self.assertTrue(any(c[2] == "ps" and "window.json" in c[3] for c in fake.calls if c[0] == "python3"))
 
 

@@ -42,7 +42,7 @@ from pathlib import Path
 
 import yaml
 
-KB = Path(os.environ.get("HORUS_KB") or os.environ.get("KNOWLEDGE_DIR") or next((d for d in (Path.home() / ".local/share/vizier/knowledge", Path("/srv/utopia-fleet/lib")) if d.is_dir()), Path("/srv/utopia-fleet/lib")))
+KB = Path(os.environ.get("HORUS_KB") or os.environ.get("KNOWLEDGE_DIR") or next((d for d in (Path.home() / ".local/share/eagle-live/knowledge", Path("/srv/utopia-fleet/lib")) if d.is_dir()), Path("/srv/utopia-fleet/lib")))
 REGISTRY = Path(os.environ.get("DESK_RUN_REGISTRY", KB / "wi/registry/driver-modes.yaml"))
 CLI = os.environ.get("DESK_RUN_CLI", "desk-input")
 STATE = Path(os.environ.get("DESK_RUN_STATE", Path.home() / ".cache/eagle-tools"))

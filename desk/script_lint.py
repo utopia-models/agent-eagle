@@ -3,7 +3,7 @@
 
 Rules (Tyler's spoken-script style): no contractions; one sentence per line; with --cues, every cue's `on` phrase exists verbatim
 in the script (case and punctuation ignored, words in order). Pure `lint_script` / `lint_cues`; the CLI wraps them.
-`vizier-say` and quick_edit on a script file call `script_lint FILE` first and refuse the write on exit 1.
+`eagle-live-say` and quick_edit on a script file call `script_lint FILE` first and refuse the write on exit 1.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vsl_cue_lint
 
 CONTRACTION = re.compile(r"\b(?:\w+n['’]t|\w+['’](?:s|re|ve|ll|d|m)|ain['’]t|y['’]all|o['’]clock)\b", re.I)
-POSSESSIVE_OK = re.compile(r"\b(?:Tyler|Eagle|Horus|Vizier|Adam|company|client|team|agency)['’]s\b", re.I)
+POSSESSIVE_OK = re.compile(r"\b(?:Tyler|Eagle|Horus|Eagle Live|Adam|company|client|team|agency)['’]s\b", re.I)
 ABBREV = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|St|vs|etc|e\.g|i\.e|Inc|Ltd|No)\.$", re.I)
 
 

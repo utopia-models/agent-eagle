@@ -69,9 +69,9 @@ class Listener(unittest.TestCase):
         self.assertRegex(self.s, r"try \{ switch \(\$c\)")
         self.assertIn("action error", self.s)
 
-    def test_verb_route_and_close_guards_vizier(self):
+    def test_verb_route_and_close_guards_eagle_live(self):
         self.assertIn("'POST /verb'", self.s)
-        self.assertIn("Vizier is never closed", self.s)
+        self.assertIn("Eagle Live is never closed", self.s)
 
     def test_scheduled_task_trigger_is_one_flat_array(self):
         self.assertRegex(SETUP.read_text(), r"\$t = @\(\(New-ScheduledTaskTrigger -AtLogOn[^\n]*Minutes 5\)\)\)")

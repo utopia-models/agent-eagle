@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """vsl_ready [--script FILE] [--pending FILE] [--frame-skip] — ONE command that shoots the laptop and must pass before a take
 (knowledge#16394 b). Exit 1 and one `FAIL <item>: why` line per failing item; exit 0 and `vsl_ready: PASS` when all pass.
-(Not Vizier's approval gate: that is net/work/_tools/vsl/vsl_ready.py. This one reads the LAPTOP.)
+(Not Eagle Live's approval gate: that is net/work/_tools/vsl/vsl_ready.py. This one reads the LAPTOP.)
 
 Items: chrome (windowed, visible, not minimized) · tabs (the expected URLs are what tab 1 / tab 2 show) · beat0 (tab 1, beat 0) ·
-obs (windowed, not in front) · vizier (first line of the loaded script equals the first line of the pending file) ·
+obs (windowed, not in front) · eagle_live (first line of the loaded script equals the first line of the pending file) ·
 mic (OBS mic is the DJI and a sample is inside LEVEL_MIN..LEVEL_MAX dB) · cue (cue_driver --dry-run exits 0).
 `judge(state)` is pure; None for any reading = FAIL "unreadable" (a missing read is never a pass).
 """
@@ -29,7 +29,7 @@ def first_line(t: str) -> str:
 
 
 def judge(s: dict) -> list[str]:
-    """s keys: chrome=(visible, maximized) | None, tab1_url, tab2_url, beat, obs=(visible, front, maximized) | None, vizier_first, pending_first,
+    """s keys: chrome=(visible, maximized) | None, tab1_url, tab2_url, beat, obs=(visible, front, maximized) | None, eagle_live_first, pending_first,
     mic, level_db, cue_rc. Returns 'item: why' lines."""
     bad = []
     c = s.get("chrome")
@@ -57,11 +57,11 @@ def judge(s: dict) -> list[str]:
             bad.append("obs: maximized, must be windowed")
         if o[1]:
             bad.append("obs: in front, must be behind Chrome")
-    v, p = s.get("vizier_first"), s.get("pending_first")
+    v, p = s.get("eagle_live_first"), s.get("pending_first")
     if v is None or p is None:
-        bad.append("vizier: loaded script or pending file unreadable")
+        bad.append("eagle_live: loaded script or pending file unreadable")
     elif v != p:
-        bad.append(f"vizier: shows {v[:50]!r}, pending file starts {p[:50]!r}")
+        bad.append(f"eagle_live: shows {v[:50]!r}, pending file starts {p[:50]!r}")
     mic = s.get("mic")
     if mic is None or "dji" not in mic.lower():
         bad.append(f"mic: input is {mic!r}, expected DJI")
@@ -103,7 +103,7 @@ def gather(script: Path, pending: Path) -> dict:
     s["mic"] = m.group(1).strip() if rc == 0 and m else None
     lv = re.search(r"(-?\d+(?:\.\d+)?)\s*dB", ht.audio_last() or "")
     s["level_db"] = float(lv.group(1)) if lv else None
-    s["vizier_first"] = first_line(script.read_text()) if script.is_file() else None
+    s["eagle_live_first"] = first_line(script.read_text()) if script.is_file() else None
     s["pending_first"] = first_line(pending.read_text()) if pending.is_file() else None
     s["cue_rc"] = subprocess.run([sys.executable, str(HERE / "cue_driver.py"), "--dry-run"], capture_output=True, timeout=60).returncode
     return s
@@ -112,7 +112,7 @@ def gather(script: Path, pending: Path) -> dict:
 def main(argv: list[str]) -> int:
     def opt(k, d):
         return Path(argv[argv.index(k) + 1]).expanduser() if k in argv and argv.index(k) + 1 < len(argv) else d
-    st = Path.home() / ".local/state/vizier-display"
+    st = Path.home() / ".local/state/eagle-live-display"
     bad = judge(gather(opt("--script", st / "tyler-script.md"), opt("--pending", st / "pending/sample-v1-tyler-script.md")))
     for b in bad:
         print("FAIL " + b)
