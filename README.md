@@ -1,3 +1,5 @@
+<p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/agent-eagle-lockup-dark.svg"><img src=".github/agent-eagle-lockup-light.svg" alt="Agent Eagle" height="40"></picture></p>
+
 # Agent Eagle
 
 The tools of Agent Eagle: the persona agent that runs the recording desk. It is a Claude session plus voice that arms a take, watches the picture and the microphone, reads the script off the teleprompter and refuses to start a take that would come out black, silent or off-script.
